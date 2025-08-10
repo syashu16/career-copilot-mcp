@@ -1,0 +1,359 @@
+{
+  "name": "career-copilot",
+  "version": "1.0.0",
+  "description": "Transform resumes into scored job matches, instant application packs, and shareable readiness scorecards",
+  "author": "Career Copilot Team",
+  "homepage": "https://github.com/your-username/career-copilot-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/career-copilot-mcp.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "career",
+    "resume",
+    "jobs",
+    "ai",
+    "mcp",
+    "skills",
+    "application",
+    "readiness",
+    "hackathon",
+    "buildwithpuch"
+  ],
+  "server": {
+    "url": "{{SERVER_URL}}",
+    "description": "Career Copilot MCP Server - MVP Edition with 6 core tools",
+    "contact": {
+      "name": "Support",
+      "url": "https://github.com/your-username/career-copilot-mcp/issues"
+    },
+    "documentation": "{{SERVER_URL}}",
+    "health_check": "{{SERVER_URL}}/health",
+    "capabilities": {
+      "tools": 6,
+      "ephemeral_storage": true,
+      "privacy_first": true,
+      "viral_sharing": true,
+      "transparent_scoring": true
+    }
+  },
+  "tools": [
+    {
+      "name": "ingest_resume",
+      "description": "Create a new profile from resume text",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Resume text content",
+            "minLength": 10,
+            "maxLength": 50000
+          }
+        },
+        "required": ["text"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Unique profile identifier"
+          },
+          "message": {
+            "type": "string",
+            "description": "Success message"
+          }
+        }
+      }
+    },
+    {
+      "name": "extract_skill_graph",
+      "description": "Extract skills, roles, and seniority from profile",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Profile identifier from ingest_resume"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "category": {"type": "string"},
+                "weight": {"type": "number"},
+                "evidence_snippet": {"type": "string"}
+              }
+            }
+          },
+          "inferred_roles": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "seniority_level": {
+            "type": "string",
+            "enum": ["Junior", "Mid", "Senior", "Lead", "Principal"]
+          }
+        }
+      }
+    },
+    {
+      "name": "match_jobs",
+      "description": "Find and score job matches for a profile with transparent scoring",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Profile identifier"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of jobs to return",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "location": {
+            "type": "string",
+            "description": "Optional location filter"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "job_id": {"type": "string"},
+                "title": {"type": "string"},
+                "company": {"type": "string"},
+                "location": {"type": "string"},
+                "match_score": {"type": "number", "minimum": 0, "maximum": 100},
+                "breakdown": {
+                  "type": "object",
+                  "properties": {
+                    "semantic": {"type": "number"},
+                    "skillCoverage": {"type": "number"},
+                    "seniority": {"type": "number"},
+                    "compensation": {"type": "number"},
+                    "recency": {"type": "number"}
+                  }
+                },
+                "gap_skills": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "application_pack",
+      "description": "Generate tailored application materials for a specific job",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Profile identifier"
+          },
+          "job": {
+            "type": "object",
+            "description": "Job object from match_jobs response",
+            "properties": {
+              "job_id": {"type": "string"},
+              "title": {"type": "string"},
+              "company": {"type": "string"},
+              "description": {"type": "string"}
+            },
+            "required": ["job_id", "title", "company"]
+          }
+        },
+        "required": ["profile_id", "job"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "application_pack": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "description": "Professional 3-sentence summary"
+              },
+              "pitch_30s": {
+                "type": "string", 
+                "description": "30-second elevator pitch"
+              },
+              "cold_email": {
+                "type": "string",
+                "description": "Complete cold outreach email with subject"
+              },
+              "bullet_rewrites": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Resume bullet points optimized for the job"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "readiness_scorecard",
+      "description": "Calculate career readiness score and generate shareable scorecard",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Profile identifier"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "readiness_score": {
+            "type": "number",
+            "description": "Career readiness score (0-100)",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "benchmark_percentile": {
+            "type": "integer",
+            "description": "Percentile ranking (1-99)",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "top_strengths": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Top 5 career strengths"
+          },
+          "share_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public URL for shareable scorecard"
+          }
+        }
+      }
+    },
+    {
+      "name": "delete_profile",
+      "description": "Delete a profile and all associated data (GDPR compliance)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Profile identifier to delete"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the profile was successfully deleted"
+          }
+        }
+      }
+    }
+  ],
+  "features": {
+    "transparent_scoring": {
+      "description": "Shows exact scoring breakdown for job matches",
+      "formula": "35% semantic + 25% skillCoverage + 15% seniority + 15% compensation + 10% recency"
+    },
+    "viral_sharing": {
+      "description": "Shareable readiness scorecards with social optimization",
+      "sharecard_features": ["Open Graph tags", "Twitter cards", "Mobile responsive"]
+    },
+    "privacy_first": {
+      "description": "Ephemeral storage with automatic data expiration",
+      "data_retention": "120 minutes (configurable)",
+      "pii_handling": "Automatic redaction of email, phone, address"
+    },
+    "mock_mode": {
+      "description": "Full functionality without external API dependencies",
+      "fallbacks": ["Heuristic skill extraction", "Mock job data", "Template generation"]
+    }
+  },
+  "usage_examples": [
+    {
+      "name": "Complete Career Analysis Workflow",
+      "description": "End-to-end example from resume to application materials",
+      "steps": [
+        {
+          "tool": "ingest_resume",
+          "description": "Upload resume text"
+        },
+        {
+          "tool": "extract_skill_graph", 
+          "description": "Analyze skills and roles"
+        },
+        {
+          "tool": "match_jobs",
+          "description": "Find relevant job opportunities"
+        },
+        {
+          "tool": "application_pack",
+          "description": "Generate tailored application materials"
+        },
+        {
+          "tool": "readiness_scorecard",
+          "description": "Create shareable readiness score"
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "puch_ai": {
+      "command": "/mcp use career-copilot",
+      "sharing": "https://puch.ai/mcp/career-copilot"
+    },
+    "api_base": "{{SERVER_URL}}/tool/",
+    "content_type": "application/json",
+    "authentication": "none",
+    "rate_limiting": "Built-in protection against abuse"
+  },
+  "deployment": {
+    "platforms": ["Render", "Railway", "Fly.io", "Docker", "Vercel"],
+    "requirements": {
+      "node_version": ">=18.0.0",
+      "memory_minimum": "256MB",
+      "memory_recommended": "512MB"
+    },
+    "environment_variables": {
+      "required": ["PORT", "PUBLIC_BASE_URL"],
+      "optional": ["ADZUNA_APP_ID", "ADZUNA_APP_KEY", "OPENAI_API_KEY", "GROQ_API_KEY"]
+    }
+  },
+  "hackathon": {
+    "event": "Puch AI Hackathon 2025", 
+    "hashtag": "#BuildWithPuch",
+    "focus": ["Traction", "Virality", "Platform Integration", "Real Utility"],
+    "metrics": ["Unique profiles", "Job matches", "Application packs", "Shared scorecards"]
+  }
+}

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  career-copilot-mcp:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - PUBLIC_BASE_URL=http://localhost:3000
+      - RETENTION_MINUTES=120
+      # Add your API keys here (optional)
+      # - ADZUNA_APP_ID=your-adzuna-id
+      # - ADZUNA_APP_KEY=your-adzuna-key
+      # - OPENAI_API_KEY=your-openai-key
+      # - GROQ_API_KEY=your-groq-key
+    volumes:
+      # Cache directory for embedding models (persists across restarts)
+      - embedding_cache:/app/.cache
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (res) => { if (res.statusCode === 200) process.exit(0); else process.exit(1); }).on('error', () => process.exit(1));"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  embedding_cache:
+    driver: local
